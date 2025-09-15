@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Land Rate Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Styles */
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        /* Background Image */
+        body {
+            background: url('background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Container */
+        .container {
+            background-color: rgba(255, 255, 255, 0.95); /* semi-transparent */
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            max-width: 450px;
+            width: 100%;
+        }
+
+        /* Heading */
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2f3640;
+        }
+
+        /* Form Styles */
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #2f3640;
+        }
+
+        select, input[type="number"], input[type="submit"] {
+            padding: 10px 12px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            border: 1px solid #dcdde1;
+            font-size: 16px;
+        }
+
+        input[type="submit"] {
+            background-color: #4cd137;
+            color: white;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #44bd32;
+        }
+
+        /* Prediction Display */
+        #prediction {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 500;
+            color: #e84118;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Land Rate Prediction</h2>
+    <form id="predict-form">
+        <label for="Location">Location</label>
+        <select id="Location" required>
+            <option value="Anna Nagar">Anna Nagar</option>
+            <option value="Guindy">Guindy</option>
+            <option value="OMR">OMR</option>
+        </select>
+
+        <label for="Zone_Type">Zone Type</label>
+        <select id="Zone_Type" required>
+            <option value="Commercial">Commercial</option>
+            <option value="Industrial">Industrial</option>
+        </select>
+
+        <label for="Year">Year</label>
+        <input type="number" id="Year" required>
+
+        <label for="Plot_Size_sqft">Plot Size (sqft)</label>
+        <input type="number" id="Plot_Size_sqft" step="0.01" required>
+
+        <input type="submit" value="Predict">
+    </form>
+
+    <h3 id="prediction"></h3>
+</div>
+
+<script>
+    // Average values for other numeric features
+    const avgValues = {
+        Distance_to_CityCenter_km: 7.5,
+        Road_Width_ft: 25,
+        Annual_Growth_Percent: 5.0
+    };
+
+    const form = document.getElementById("predict-form");
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const payload = {
+            Location: document.getElementById("Location").value,
+            Zone_Type: document.getElementById("Zone_Type").value,
+            Year: parseInt(document.getElementById("Year").value),
+            Plot_Size_sqft: parseFloat(document.getElementById("Plot_Size_sqft").value),
+            Distance_to_CityCenter_km: avgValues.Distance_to_CityCenter_km,
+            Road_Width_ft: avgValues.Road_Width_ft,
+            Annual_Growth_Percent: avgValues.Annual_Growth_Percent
+        };
+
+        const response = await fetch("http://127.0.0.1:8000/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        document.getElementById("prediction").innerText =
+            "Predicted Land Rate: " + result.prediction.toFixed(2) + " Rs";
+    });
+</script>
+
+</body>
+</html>
